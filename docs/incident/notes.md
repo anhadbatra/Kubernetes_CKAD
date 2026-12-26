@@ -12,6 +12,7 @@ curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.34/deb/Release.key | sudo gpg --
 echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.34/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
 sudo apt-get update
 sudo apt-get install -y kubelet kubeadm kubectl
+sudo sysctl -w net.ipv4.ip_forward=1
 sudo apt-mark hold kubelet kubeadm kubectl
 kubeadm version
 
@@ -21,5 +22,16 @@ cp@controlplane:~$ kubectl get nodes
 NAME           STATUS   ROLES           AGE   VERSION
 controlplane   Ready    control-plane   15m   v1.34.13
 
-Worker Node|
+sudo kubeadm token create --print-join-command
 
+sudo kubeadm init \
+  --apiserver-advertise-address=192.168.56.101 \
+  --pod-network-cidr=10.244.0.0/16
+Worker Node
+
+kubectl join 
+
+cp@controlplane:~$ kubectl get nodes -o wide
+NAME           STATUS   ROLES           AGE   VERSION    INTERNAL-IP      EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION     CONTAINER-RUNTIME
+controlplane   Ready    control-plane   15m   v1.34.13   192.168.56.101   <none>        Ubuntu 26.04.1 LTS   7.0.0-48-generic   containerd://2.2.2
+workernode     Ready    <none>          13m   v1.34.13   192.168.56.102   <none>        Ubuntu 26.04.1 LTS   7.0.0-56-generic   containerd://2.2.2
